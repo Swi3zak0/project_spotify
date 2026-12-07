@@ -1,0 +1,1557 @@
+{
+  "datasets": [
+    {
+      "name": "b939c085",
+      "displayName": "kpi_overview",
+      "queryLines": [
+        "SELECT\r\n",
+        "  COUNT(track_id) AS total_tracks,\r\n",
+        "  COUNT(DISTINCT primary_artist) AS total_artists,\r\n",
+        "  ROUND(AVG(popularity), 1) AS avg_popularity,\r\n",
+        "  ROUND(AVG(duration_min), 2) AS avg_duration_min\r\n",
+        "FROM workspace.project_spotify.silver_spotify"
+      ]
+    },
+    {
+      "name": "4ea3c705",
+      "displayName": "top_genres",
+      "queryLines": [
+        "SELECT * FROM workspace.project_spotify.gold_genre_summary\r\n",
+        "ORDER BY avg_popularity DESC\r\n",
+        "LIMIT 15"
+      ]
+    },
+    {
+      "name": "c464ea51",
+      "displayName": "keys_heatmap",
+      "queryLines": [
+        "SELECT\r\n",
+        "    key_name,\r\n",
+        "    mode_name,\r\n",
+        "    avg_popularity,\r\n",
+        "    track_count\r\n",
+        "FROM workspace.project_spotify.gold_musical_keys"
+      ]
+    },
+    {
+      "name": "83d62172",
+      "displayName": "duration_impact",
+      "queryLines": [
+        "SELECT * FROM workspace.project_spotify.gold_duration_buckets\r\n",
+        "ORDER BY duration_bucket"
+      ]
+    },
+    {
+      "name": "467b9be9",
+      "displayName": "top_artists",
+      "queryLines": [
+        "SELECT\r\n",
+        "    primary_artist,\r\n",
+        "    track_count,\r\n",
+        "    avg_popularity,\r\n",
+        "    max_popularity,\r\n",
+        "    avg_duration_min\r\n",
+        "FROM workspace.project_spotify.gold_top_artists\r\n",
+        "ORDER BY avg_popularity DESC\r\n",
+        "LIMIT 20"
+      ]
+    },
+    {
+      "name": "efd9bace",
+      "displayName": "mood_matrix",
+      "queryLines": [
+        "SELECT\r\n",
+        "    track_genre,\r\n",
+        "    ROUND(avg(valence), 3) AS avg_valence,\r\n",
+        "    ROUND(avG(energy), 3) AS avg_energy,\r\n",
+        "    ROUND(avg(popularity), 2) AS avg_popularity,\r\n",
+        "    COUNT(track_id) AS track_count\r\n",
+        "FROM workspace.project_spotify.silver_spotify\r\n",
+        "GROUP BY track_genre\r\n",
+        "HAVING COUNT(track_id) >= 10"
+      ]
+    },
+    {
+      "name": "449d55d1",
+      "displayName": "track_archetypes",
+      "queryLines": [
+        "SELECT * FROM workspace.project_spotify.gold_track_archetypes ORDER BY avg_popularity DESC;"
+      ]
+    },
+    {
+      "name": "6b9a4ede",
+      "displayName": "pipeline_health",
+      "queryLines": [
+        "SELECT * FROM workspace.project_spotify.gold_pipeline_metrics ORDER BY recorded_at DESC;"
+      ]
+    },
+    {
+      "name": "7e5baa9d",
+      "displayName": "latest_pipeline_run",
+      "queryLines": [
+        "SELECT\r\n",
+        "  silver_rows - COALESCE(\r\n",
+        "    (\r\n",
+        "      SELECT silver_rows\r\n",
+        "      FROM workspace.project_spotify.gold_pipeline_metrics\r\n",
+        "      ORDER BY recorded_at DESC\r\n",
+        "      LIMIT 1 OFFSET 1\r\n",
+        "    ),\r\n",
+        "    silver_rows\r\n",
+        "  ) AS new_silver_rows\r\n",
+        "FROM workspace.project_spotify.gold_pipeline_metrics\r\n",
+        "ORDER BY recorded_at DESC\r\n",
+        "LIMIT 1;"
+      ]
+    },
+    {
+      "name": "f45246a1",
+      "displayName": "dynamic_text",
+      "queryLines": [
+        "SELECT\r\n",
+        "  (SELECT archetype FROM workspace.project_spotify.gold_track_archetypes ORDER BY avg_popularity DESC LIMIT 1) AS top_archetype,\r\n",
+        "  (SELECT ROUND(avg_popularity, 2) FROM workspace.project_spotify.gold_track_archetypes ORDER BY avg_popularity DESC LIMIT 1) AS top_archetype_pop,\r\n",
+        "  (SELECT archetype FROM workspace.project_spotify.gold_track_archetypes ORDER BY track_count DESC LIMIT 1) AS dominant_archetype,\r\n",
+        "  (SELECT track_genre FROM workspace.project_spotify.gold_genre_summary ORDER BY avg_popularity DESC LIMIT 1) AS top_genre,\r\n",
+        "  (SELECT ROUND(avg_popularity, 2) FROM workspace.project_spotify.gold_genre_summary ORDER BY avg_popularity DESC LIMIT 1) AS top_genre_pop;"
+      ]
+    },
+    {
+      "name": "6d770b38",
+      "displayName": "top_track",
+      "queryLines": [
+        "SELECT\r\n",
+        "  track_name,\r\n",
+        "  artists,\r\n",
+        "  primary_artist,\r\n",
+        "  album_name,\r\n",
+        "  track_genre,\r\n",
+        "  popularity,\r\n",
+        "  duration_min,\r\n",
+        "  danceability,\r\n",
+        "  energy\r\n",
+        "FROM workspace.project_spotify.gold_top_tracks\r\n",
+        "ORDER BY popularity DESC\r\n",
+        "LIMIT 5;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "73b2e42e",
+      "displayName": "Hit Formula & Sound",
+      "layout": [
+        {
+          "widget": {
+            "name": "amount-of-tracks",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b939c085",
+                  "fields": [
+                    {
+                      "name": "sum(total_tracks)",
+                      "expression": "SUM(`total_tracks`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Amount of tracks</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_tracks)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "amount-of-artists",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b939c085",
+                  "fields": [
+                    {
+                      "name": "sum(total_artists)",
+                      "expression": "SUM(`total_artists`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Amount of artists</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_artists)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "average-popularity",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b939c085",
+                  "fields": [
+                    {
+                      "name": "avg(avg_popularity)",
+                      "expression": "AVG(`avg_popularity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight:700\">Average </span><span style=\"font-weight: 700;\">popularity</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(avg_popularity)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "avg-duration-time",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b939c085",
+                  "fields": [
+                    {
+                      "name": "avg(avg_duration_min)",
+                      "expression": "AVG(`avg_duration_min`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Average duration time</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(avg_duration_min)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "energy-vs-danceability-of-genres",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "4ea3c705",
+                  "fields": [
+                    {
+                      "name": "avg_popularity",
+                      "expression": "`avg_popularity`"
+                    },
+                    {
+                      "name": "track_genre",
+                      "expression": "`track_genre`"
+                    },
+                    {
+                      "name": "avg_danceability",
+                      "expression": "`avg_danceability`"
+                    },
+                    {
+                      "name": "avg_energy",
+                      "expression": "`avg_energy`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Energy vs Danceability of Genres</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "shape": "circle",
+                "size": 1.6
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg_danceability",
+                  "displayName": "Danceability",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_energy",
+                  "displayName": "Energy",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "avg_popularity",
+                  "displayName": "Average popularity",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "blues"
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "track_genre"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "top-15-tracks",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "4ea3c705",
+                  "fields": [
+                    {
+                      "name": "sum(avg_popularity)",
+                      "expression": "SUM(`avg_popularity`)"
+                    },
+                    {
+                      "name": "track_genre",
+                      "expression": "`track_genre`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Top Genres by Popularity</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(avg_popularity)",
+                  "displayName": "Popularity",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "track_genre",
+                  "displayName": "Genre",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "popularity-by-key-and-mode",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c464ea51",
+                  "fields": [
+                    {
+                      "name": "sum(avg_popularity)",
+                      "expression": "SUM(`avg_popularity`)"
+                    },
+                    {
+                      "name": "key_name",
+                      "expression": "`key_name`"
+                    },
+                    {
+                      "name": "mode_name",
+                      "expression": "`mode_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Popularity by key and mode</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "key_name",
+                  "displayName": "Key Name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "mode_name",
+                  "displayName": "Mode",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(avg_popularity)",
+                  "displayName": "Popularity",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "effect-of-song-duration-on-popularity",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "83d62172",
+                  "fields": [
+                    {
+                      "name": "duration_bucket",
+                      "expression": "`duration_bucket`"
+                    },
+                    {
+                      "name": "sum(avg_popularity)",
+                      "expression": "SUM(`avg_popularity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Song duration vs Popularity</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "duration_bucket",
+                  "displayName": "Duration",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_popularity)",
+                  "displayName": "Popularity",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 10,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-artists",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "467b9be9",
+                  "fields": [
+                    {
+                      "name": "primary_artist",
+                      "expression": "`primary_artist`"
+                    },
+                    {
+                      "name": "track_count",
+                      "expression": "`track_count`"
+                    },
+                    {
+                      "name": "avg_popularity",
+                      "expression": "`avg_popularity`"
+                    },
+                    {
+                      "name": "max_popularity",
+                      "expression": "`max_popularity`"
+                    },
+                    {
+                      "name": "avg_duration_min",
+                      "expression": "`avg_duration_min`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">TOP 20 Artists</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "primary_artist",
+                    "displayName": "Artist"
+                  },
+                  {
+                    "fieldName": "track_count",
+                    "displayName": "Nb of Tracks"
+                  },
+                  {
+                    "fieldName": "avg_popularity",
+                    "displayName": "Average Popularity"
+                  },
+                  {
+                    "fieldName": "max_popularity",
+                    "displayName": "Max Popularity"
+                  },
+                  {
+                    "fieldName": "avg_duration_min",
+                    "displayName": "Average Duration (min)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 16,
+            "width": 12,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "mood-matrix",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "efd9bace",
+                  "fields": [
+                    {
+                      "name": "avg_popularity",
+                      "expression": "`avg_popularity`"
+                    },
+                    {
+                      "name": "track_genre",
+                      "expression": "`track_genre`"
+                    },
+                    {
+                      "name": "avg_valence",
+                      "expression": "`avg_valence`"
+                    },
+                    {
+                      "name": "avg_energy",
+                      "expression": "`avg_energy`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Mood Matrix</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "size": 1.9
+              },
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg_valence",
+                  "displayName": "Average valence",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_energy",
+                  "displayName": "Average energy",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "avg_popularity",
+                  "displayName": "Average popularity",
+                  "scale": {
+                    "type": "quantitative",
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "blues"
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "track_genre"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "archetype-to-popularity",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "449d55d1",
+                  "fields": [
+                    {
+                      "name": "archetype",
+                      "expression": "`archetype`"
+                    },
+                    {
+                      "name": "avg_popularity",
+                      "expression": "`avg_popularity`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Archetype to popularity</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "archetype",
+                  "displayName": "Archetype",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_popularity",
+                  "axis": {
+                    "hideGrid": false,
+                    "hideLabels": false
+                  },
+                  "displayName": "Average Popularity",
+                  "scale": {
+                    "type": "quantitative",
+                    "reverse": false
+                  }
+                },
+                "label": {
+                  "show": false,
+                  "showTotal": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 26,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "track-share-by-archetype",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "449d55d1",
+                  "fields": [
+                    {
+                      "name": "track_count",
+                      "expression": "`track_count`"
+                    },
+                    {
+                      "name": "archetype",
+                      "expression": "`archetype`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": false,
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Track Share by Archetype</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "track_count",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% of Tracks"
+                },
+                "color": {
+                  "fieldName": "archetype",
+                  "displayName": "Archetype",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 32,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "9f8205d6",
+            "queries": [
+              {
+                "name": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                "query": {
+                  "datasetName": "f45246a1",
+                  "fields": [
+                    {
+                      "name": "ref1",
+                      "expression": "SUM(`top_archetype_pop`)"
+                    },
+                    {
+                      "name": "ref2",
+                      "expression": "FIRST(`dominant_archetype`)"
+                    },
+                    {
+                      "name": "ref3",
+                      "expression": "FIRST(`top_genre`)"
+                    },
+                    {
+                      "name": "ref4",
+                      "expression": "SUM(`top_genre_pop`)"
+                    },
+                    {
+                      "name": "ref5",
+                      "expression": "FIRST(`top_archetype`)"
+                    },
+                    {
+                      "name": "ref6",
+                      "expression": "FIRST(`dominant_archetype`)"
+                    },
+                    {
+                      "name": "ref7",
+                      "expression": "FIRST(`top_archetype`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## <span style=\"text-align:left;display:block;\"><span style=\"font-weight:700\">Key Insights & Hit Formula Summary</span></span>\n",
+                    "\n",
+                    "* **Top Performing Archetype:** {{ field:ref7 }} (avg. popularity: {{ field:ref1 }})\n",
+                    "* **Most Common Catalog Archetype:** {{ field:ref2 }}\n",
+                    "* **Highest-Rated Genre:** {{ field:ref3 }} (avg. popularity: {{ field:ref4 }})\n",
+                    "\n",
+                    "Tracks in the {{ field:ref5 }} category achieve the highest average popularity across the analyzed catalog, whereas <span style=\"font-weight:700\">{{ field:ref6 }}</span> accounts for the largest share of total releases.\n",
+                    "<p>&nbsp;</p>\n"
+                  ],
+                  "fields": [
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref1"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref2"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref3"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref4"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref5"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref6"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f280abbb114a8367ecd726a2582c",
+                      "fieldName": "ref7"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 37,
+            "width": 6,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "top-5-tracks",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6d770b38",
+                  "fields": [
+                    {
+                      "name": "track_name",
+                      "expression": "`track_name`"
+                    },
+                    {
+                      "name": "primary_artist",
+                      "expression": "`primary_artist`"
+                    },
+                    {
+                      "name": "album_name",
+                      "expression": "`album_name`"
+                    },
+                    {
+                      "name": "track_genre",
+                      "expression": "`track_genre`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block;\">TOP 5 Tracks</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "track_name",
+                    "displayName": "Track name"
+                  },
+                  {
+                    "fieldName": "primary_artist",
+                    "displayName": "Primary Artist"
+                  },
+                  {
+                    "fieldName": "album_name",
+                    "displayName": "Album name"
+                  },
+                  {
+                    "fieldName": "track_genre",
+                    "displayName": "Track Genre"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 32,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "a818e890",
+            "queries": [
+              {
+                "name": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                "query": {
+                  "datasetName": "6d770b38",
+                  "fields": [
+                    {
+                      "name": "ref1",
+                      "expression": "FIRST(`track_name`)"
+                    },
+                    {
+                      "name": "ref2",
+                      "expression": "FIRST(`primary_artist`)"
+                    },
+                    {
+                      "name": "ref3",
+                      "expression": "FIRST(`track_genre`)"
+                    },
+                    {
+                      "name": "ref5",
+                      "expression": "FIRST(`duration_min`)"
+                    },
+                    {
+                      "name": "ref6",
+                      "expression": "FIRST(`energy`)"
+                    },
+                    {
+                      "name": "ref7",
+                      "expression": "FIRST(`danceability`)"
+                    },
+                    {
+                      "name": "ref9",
+                      "expression": "FIRST(`popularity`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## <span style=\"text-align:left;display:block\"><span style=\"font-weight:700;font-size:22px\">#1 Track</span></span>\n",
+                    "\n",
+                    "* **Track:** {{ field:ref1 }}\n",
+                    "* **Artist:** {{ field:ref2 }}\n",
+                    "* **Genre:** {{ field:ref3 }}\n",
+                    "* **Popularity:** {{ field:ref9 }}\n",
+                    "* **Duration:** {{ field:ref5 }}  min \n",
+                    "* **Energy:** {{ field:ref6 }} \n",
+                    "* **Danceability:** {{ field:ref7 }}"
+                  ],
+                  "fields": [
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref1"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref2"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref3"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref5"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref6"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref7"
+                    },
+                    {
+                      "queryName": "text_q_dashboards/01f1eb3b694c103b93af0c35c8dab6df/datasets/01f1f282876016d4a826f579c25e9e23",
+                      "fieldName": "ref9"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 37,
+            "width": 6,
+            "height": 4
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "c7f016ce",
+      "displayName": "Data Quality & Pipeline",
+      "layout": [
+        {
+          "widget": {
+            "name": "data-retention-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6b9a4ede",
+                  "fields": [
+                    {
+                      "name": "retention_rate_pct",
+                      "expression": "`retention_rate_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Data Retention Rate</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "retention_rate_pct",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "displayName": "Zachowane rekordy"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "dropped-deduped-rows",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6b9a4ede",
+                  "fields": [
+                    {
+                      "name": "sum(dropped_or_deduped_rows)",
+                      "expression": "SUM(`dropped_or_deduped_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Deleted & Duplicate Rows</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(dropped_or_deduped_rows)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "dea62ade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6b9a4ede",
+                  "fields": [
+                    {
+                      "name": "sum(avg_popularity_snapshot)",
+                      "expression": "SUM(`avg_popularity_snapshot`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "description": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Batch Avg. Popularity</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(avg_popularity_snapshot)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "676aae35",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6b9a4ede",
+                  "fields": [
+                    {
+                      "name": "minutely(recorded_at)",
+                      "expression": "DATE_TRUNC(\"MINUTE\", `recorded_at`)"
+                    },
+                    {
+                      "name": "sum(silver_rows)",
+                      "expression": "SUM(`silver_rows`)"
+                    },
+                    {
+                      "name": "sum(bronze_rows)",
+                      "expression": "SUM(`bronze_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "description": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Record Volume by Run</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "minutely(recorded_at)",
+                  "displayName": "Recorded at",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "sum(silver_rows)",
+                      "displayName": "Silver rows"
+                    },
+                    {
+                      "fieldName": "sum(bronze_rows)",
+                      "displayName": "Bronze rows"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "81d79368",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6b9a4ede",
+                  "fields": [
+                    {
+                      "name": "recorded_at",
+                      "expression": "`recorded_at`"
+                    },
+                    {
+                      "name": "bronze_rows",
+                      "expression": "`bronze_rows`"
+                    },
+                    {
+                      "name": "silver_rows",
+                      "expression": "`silver_rows`"
+                    },
+                    {
+                      "name": "dropped_or_deduped_rows",
+                      "expression": "`dropped_or_deduped_rows`"
+                    },
+                    {
+                      "name": "retention_rate_pct",
+                      "expression": "`retention_rate_pct`"
+                    },
+                    {
+                      "name": "avg_popularity_snapshot",
+                      "expression": "`avg_popularity_snapshot`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "description": {
+                  "value": "<span style=\"text-align:center;display:block\"><span style=\"font-weight: 700;\">Audit Log</span></span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "recorded_at",
+                    "displayName": "Recorded at"
+                  },
+                  {
+                    "fieldName": "bronze_rows",
+                    "displayName": "Bronze rows"
+                  },
+                  {
+                    "fieldName": "silver_rows",
+                    "displayName": "Silver rows"
+                  },
+                  {
+                    "fieldName": "dropped_or_deduped_rows",
+                    "displayName": "Dropped & duplicated rows"
+                  },
+                  {
+                    "fieldName": "retention_rate_pct",
+                    "displayName": "Retention rate (%)"
+                  },
+                  {
+                    "fieldName": "avg_popularity_snapshot",
+                    "displayName": "Avg popularity Snapshot"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 10,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "new-records-added-latest-run",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7e5baa9d",
+                  "fields": [
+                    {
+                      "name": "sum(new_silver_rows)",
+                      "expression": "SUM(`new_silver_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-weight: 700;\">New Records Added (latest Run)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(new_silver_rows)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 9,
+            "width": 2,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

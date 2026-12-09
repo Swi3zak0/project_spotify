@@ -89,6 +89,18 @@ The dashboard is organized into two dedicated views:
 ![Data Quality & Pipeline](assets/data_quality_pipeline.png)
 
 ---
+## Dataset
+
+The base dataset comes from **Kaggle** ([Spotify Tracks Dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset)). First, I intentionally injected synthetic data quality issues into the file using `scripts/spotify_dataset_kaggle_mess.ipynb` to create a tougher test case, then uploaded to an **AWS S3** bucket
+
+- **Source:** Kaggle Spotify Tracks Dataset (`dataset.csv`)
+- **Synthetic Data Quality Injections (`spotify_dataset_kaggle_mess.ipynb`):**
+  - ~2% duplicate rows
+  - ~1% `NaN` values across `artists`, `track_name`, and `popularity`
+  - ~5% broken string formatting in `track_genre` (leading/trailing spaces and uppercase)
+  - ~0.5% invalid values (`duration_ms = -1000` and `popularity = 150`)
+- **AWS S3 Location:** `s3://databricks-training-swi3zak0/spotify_dataset_kaggle_mess.csv`, ingested via `notebooks/00_ingest_configuration.py` and `notebooks/01_ingest_bronze.py`
+---
 
 ## Tech Stack
 

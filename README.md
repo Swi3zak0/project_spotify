@@ -139,3 +139,7 @@ The dashboard is organized into two dedicated views:
 2. Import the notebooks from `notebooks/` and create a **Databricks Job** wired with the `ETag` check (`data_updated` task value) and conditional `If/else` branching.
 3. Run the job to populate Bronze, Silver, and Gold tables.
 4. Import `dashboard/spotify_analytics.lvdash.json` into **Databricks Dashboards**, connect it to your SQL warehouse, and refresh the views.
+
+## 👤 Autor
+
+- [@Patrycjusz Siwek](https://github.com/Swi3zak0)

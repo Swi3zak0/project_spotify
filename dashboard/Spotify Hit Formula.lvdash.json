@@ -5,11 +5,11 @@
       "displayName": "kpi_overview",
       "queryLines": [
         "SELECT\r\n",
-        "  COUNT(track_id) AS total_tracks,\r\n",
-        "  COUNT(DISTINCT primary_artist) AS total_artists,\r\n",
-        "  ROUND(AVG(popularity), 1) AS avg_popularity,\r\n",
-        "  ROUND(AVG(duration_min), 2) AS avg_duration_min\r\n",
-        "FROM workspace.project_spotify.silver_spotify"
+        "  total_tracks,\r\n",
+        "  total_artists,\r\n",
+        "  avg_popularity,\r\n",
+        "  avg_duration_min\r\n",
+        "FROM workspace.project_spotify.gold_kpis;"
       ]
     },
     {
@@ -61,14 +61,14 @@
       "displayName": "mood_matrix",
       "queryLines": [
         "SELECT\r\n",
-        "    track_genre,\r\n",
-        "    ROUND(avg(valence), 3) AS avg_valence,\r\n",
-        "    ROUND(avG(energy), 3) AS avg_energy,\r\n",
-        "    ROUND(avg(popularity), 2) AS avg_popularity,\r\n",
-        "    COUNT(track_id) AS track_count\r\n",
-        "FROM workspace.project_spotify.silver_spotify\r\n",
-        "GROUP BY track_genre\r\n",
-        "HAVING COUNT(track_id) >= 10"
+        "  track_genre,\r\n",
+        "  avg_valence,\r\n",
+        "  avg_energy,\r\n",
+        "  avg_popularity,\r\n",
+        "  genre_count AS track_count\r\n",
+        "FROM workspace.project_spotify.gold_genre_summary\r\n",
+        "WHERE genre_count >= 10\r\n",
+        "ORDER BY track_count DESC;"
       ]
     },
     {
@@ -1495,7 +1495,7 @@
             "x": 0,
             "y": 9,
             "width": 10,
-            "height": 6
+            "height": 3
           }
         },
         {
@@ -1540,7 +1540,7 @@
             "x": 10,
             "y": 9,
             "width": 2,
-            "height": 6
+            "height": 3
           }
         }
       ],
